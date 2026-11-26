@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="20%" r="95%">
+      <stop offset="0" stop-color="#a8344a"/>
+      <stop offset="1" stop-color="#5e1420"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0c766"/>
+      <stop offset="1" stop-color="#c48f2c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- masni -->
+  <path d="M256 186 C214 118 150 112 152 152 C154 186 214 192 256 186 Z" fill="url(#gold)"/>
+  <path d="M256 186 C298 118 362 112 360 152 C358 186 298 192 256 186 Z" fill="url(#gold)"/>
+  <!-- doboz -->
+  <rect x="140" y="254" width="232" height="164" rx="18" fill="#f7ead8"/>
+  <rect x="118" y="196" width="276" height="70" rx="18" fill="#fff8ee"/>
+  <rect x="140" y="266" width="232" height="16" fill="#000" opacity=".08"/>
+  <!-- szalag -->
+  <rect x="234" y="196" width="44" height="222" fill="url(#gold)"/>
+  <circle cx="256" cy="188" r="20" fill="#e3b04c"/>
+</svg>

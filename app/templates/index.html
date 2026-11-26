@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% from "_form.html" import idea_fields %}
+{% block header %}{% include "_topbar.html" %}{% endblock %}
+{% block content %}
+
+{% if mode == 'ideas' %}
+  <p class="hint">Ötletek másoknak. <strong>Ezeket csak te látod.</strong></p>
+{% elif mode == 'my_wishes' %}
+  <p class="hint">Amit szívesen kapnál. <strong>A párod is látja</strong>, de azt nem fogod látni, hogy megvette-e.</p>
+{% else %}
+  <p class="hint">Amit a párod szívesen kapna. Pipáld ki, ha megvetted: <strong>ő ezt nem látja.</strong></p>
+{% endif %}
+
+{% if mode != 'partner_wishes' %}
+<details class="card add-card" {% if not grouped and not q and not active_occ %}open{% endif %}>
+  <summary class="add-summary"><span class="plus">+</span> {{ "Új kívánság" if mode == 'my_wishes' else "Új ötlet" }}</summary>
+  <form method="post" action="{{ url_for('create') }}" class="stack">
+    {{ idea_fields(None, occasions, recipients, wish=(mode == 'my_wishes')) }}
+    <button class="btn btn-primary btn-block">Mentés</button>
+  </form>
+</details>
+{% endif %}
+
+{% set endpoint = request.endpoint %}
+<nav class="chips" aria-label="Alkalom szerinti szűrés">
+  <a class="chip {% if not active_occ %}chip-on{% endif %}"
+     href="{{ url_for(endpoint, q=q or None, megvett='1' if show_done and mode != 'my_wishes' else None) }}">Mind</a>
+  {% for o in occasions %}
+    <a class="chip {% if active_occ == o.id %}chip-on{% endif %}"
+       href="{{ url_for(endpoint, alkalom=o.id, q=q or None, megvett='1' if show_done and mode != 'my_wishes' else None) }}">{{ o.name }}</a>
+  {% endfor %}
+</nav>
+
+<form class="searchbar" method="get" role="search">
+  {% if active_occ %}<input type="hidden" name="alkalom" value="{{ active_occ }}">{% endif %}
+  <input type="search" name="q" value="{{ q }}" placeholder="Keresés…" aria-label="Keresés">
+  {% if mode != 'my_wishes' %}
+  <label class="toggle">
+    <input type="checkbox" name="megvett" value="1" {% if show_done %}checked{% endif %} data-autosubmit>
+    <span>megvettek is</span>
+  </label>
+  {% endif %}
+</form>
+
+{% if not grouped %}
+  <section class="empty">
+    <p class="empty-emoji">🎁</p>
+    {% if q or active_occ %}
+      <h2>Nincs találat</h2>
+      <p class="muted">Ehhez a szűréshez nincs semmi.</p>
+    {% elif mode == 'my_wishes' %}
+      <h2>Még üres a kívánságlistád</h2>
+      <p class="muted">Írd fel, minek örülnél. A párod itt fogja látni.</p>
+    {% elif mode == 'partner_wishes' %}
+      <h2>Még nincs kívánság</h2>
+      <p class="muted">Ha a párod felír valamit a kívánságlistájára, itt jelenik meg.</p>
+    {% else %}
+      <h2>Még üres a lista</h2>
+      <p class="muted">Írd fel az első ötletet, mielőtt elfelejted!</p>
+    {% endif %}
+  </section>
+{% endif %}
+
+{% for recipient, items in grouped.items() %}
+<section class="person">
+  {% if mode != 'my_wishes' %}
+  <h2 class="person-name"><span class="avatar" aria-hidden="true">{{ recipient[:1] | upper }}</span>{{ recipient }}
+    <span class="count">{{ items | length }}</span></h2>
+  {% endif %}
+  <ul class="ideas">
+    {% for i in items %}
+    {% set can_check = mode != 'my_wishes' %}
+    {% set can_edit = mode != 'partner_wishes' %}
+    <li class="idea {% if can_check and i.purchased %}done{% endif %} {% if not can_check %}no-check{% endif %}">
+      {% if can_check %}
+      <form method="post" action="{{ url_for('toggle', idea_id=i.id) }}" class="check-form">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.full_path }}">
+        <button class="check" aria-label="{{ 'Mégsem vettem meg' if i.purchased else 'Megvettem' }}"
+                title="{{ 'Mégsem vettem meg' if i.purchased else 'Megvettem' }}">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+      {% else %}
+      <span class="wish-dot" aria-hidden="true">✨</span>
+      {% endif %}
+      {% if can_edit %}<a class="idea-body" href="{{ url_for('edit', idea_id=i.id) }}">{% else %}<div class="idea-body">{% endif %}
+        <span class="gift">{{ i.gift }}</span>
+        <span class="meta">
+          {% if i.occasion %}<span class="tag">{{ i.occasion }}</span>{% endif %}
+          {% if i.price %}<span class="price">{{ i.price }}</span>{% endif %}
+          {% if mode == 'partner_wishes' and i.purchased %}<span class="bought">megvette: {{ i.buyer_name or i.buyer_user }}</span>{% endif %}
+          {% if i.note %}<span class="note">{{ i.note }}</span>{% endif %}
+        </span>
+      {% if can_edit %}</a>{% else %}</div>{% endif %}
+      {% if i.link %}
+      <a class="linkbtn" href="{{ i.link }}" target="_blank" rel="noopener noreferrer nofollow" title="Link megnyitása" aria-label="Link megnyitása">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endblock %}

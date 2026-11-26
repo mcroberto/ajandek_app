@@ -1,0 +1,6 @@
+# Cloudflare DNS: ajandek A rekord a VPS IP-jére, Proxied. SSL/TLS mód: Full (strict).
+ajandek.example.com {
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    reverse_proxy 127.0.0.1:8081   # ha a Caddy konténerben fut: reverse_proxy ajandek:8000
+}

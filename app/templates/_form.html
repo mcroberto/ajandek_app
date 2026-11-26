@@ -1,0 +1,43 @@
+{% macro idea_fields(idea=None, occasions=[], recipients=[], wish=False) %}
+<input type="hidden" name="csrf" value="{{ csrf_token() }}">
+{% if wish %}<input type="hidden" name="is_wish" value="1">{% endif %}
+<div class="grid2">
+  {% if not wish %}
+  <label><span>Kinek <span class="req">*</span></span>
+    <input name="recipient" list="recipients" maxlength="80" required value="{{ idea.recipient if idea else '' }}"
+           placeholder="pl. Anya" autocomplete="off">
+  </label>
+  {% endif %}
+  <label>Mikorra
+    <select name="occasion_id" data-new-occasion>
+      <option value="">– bármikor –</option>
+      {% for o in occasions %}
+        <option value="{{ o.id }}" {% if idea and idea.occasion_id == o.id %}selected{% endif %}>{{ o.name }}</option>
+      {% endfor %}
+      <option value="__new">+ Új alkalom…</option>
+    </select>
+  </label>
+</div>
+<label class="new-occasion" hidden>Új alkalom neve
+  <input name="new_occasion" maxlength="40" placeholder="pl. Ballagás">
+</label>
+<label><span>{{ "Mit szeretnél?" if wish else "Mit" }} <span class="req">*</span></span>
+  <input name="gift" maxlength="200" required value="{{ idea.gift if idea else '' }}"
+         placeholder="{{ 'pl. új futócipő, 42-es' if wish else 'pl. kerámia bögre, hosszú telekre' }}">
+</label>
+<details class="more" {% if idea and (idea.link or idea.price or idea.note) %}open{% endif %}>
+  <summary>Link, ár, megjegyzés</summary>
+  <div class="grid2">
+    <label>Link
+      <input name="link" type="text" inputmode="url" autocapitalize="none" maxlength="500" value="{{ idea.link if idea and idea.link else '' }}" placeholder="https://…">
+    </label>
+    <label>Becsült ár
+      <input name="price" maxlength="40" value="{{ idea.price if idea and idea.price else '' }}" placeholder="pl. 8 000 Ft">
+    </label>
+  </div>
+  <label>Megjegyzés
+    <textarea name="note" rows="3" maxlength="1000" placeholder="méret, szín, hol láttad…">{{ idea.note if idea and idea.note else '' }}</textarea>
+  </label>
+</details>
+{% if not wish %}<datalist id="recipients">{% for r in recipients %}<option value="{{ r }}">{% endfor %}</datalist>{% endif %}
+{% endmacro %}

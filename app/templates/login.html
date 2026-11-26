@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Belépés · Ajándékötletek{% endblock %}
+{% block bodyclass %}login-page{% endblock %}
+{% block content %}
+<section class="login-card">
+  <img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="" class="login-logo" width="88" height="88">
+  <h1>Ajándékötletek</h1>
+  <p class="muted">Hogy decemberben ne kelljen fejtörni.</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Felhasználónév
+      <input name="username" autocomplete="username" autocapitalize="none" required autofocus>
+    </label>
+    <label>Jelszó
+      <input name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn btn-primary btn-block">Belépés</button>
+  </form>
+</section>
+{% endblock %}

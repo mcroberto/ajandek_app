@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Hiba · Ajándékötletek{% endblock %}
+{% block content %}
+<section class="empty">
+  <p class="empty-emoji">🎀</p>
+  <h2>{{ "Nincs ilyen oldal." if error.code == 404 else "Hoppá, ez nem sikerült." }}</h2>
+  <p class="muted">{{ error.description if error.code == 400 else "" }}</p>
+  <a class="btn btn-primary" href="{{ url_for('index') }}">Vissza a listához</a>
+</section>
+{% endblock %}

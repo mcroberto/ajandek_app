@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_form.html" import idea_fields %}
+{% block title %}{{ idea.gift }} · Ajándékötletek{% endblock %}
+{% block header %}
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('my_wishes') if idea.is_wish else url_for('index') }}">← Vissza</a>
+    <span class="topbar-title">{{ "Kívánság szerkesztése" if idea.is_wish else "Ötlet szerkesztése" }}</span>
+    <span></span>
+  </div>
+</header>
+{% endblock %}
+{% block content %}
+<section class="card">
+  <form method="post" class="stack">
+    {{ idea_fields(idea, occasions, recipients, wish=idea.is_wish) }}
+    <button class="btn btn-primary btn-block">Mentés</button>
+  </form>
+</section>
+<form method="post" action="{{ url_for('delete', idea_id=idea.id) }}" class="danger-zone" data-confirm="Biztosan törlöd?">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <button class="btn btn-danger btn-block">Törlés</button>
+</form>
+{% endblock %}
