@@ -25,6 +25,7 @@ DATA_DIR = Path(os.environ.get("DATA_DIR", Path(__file__).parent / "data"))
 DB_PATH = DATA_DIR / "mozi.db"
 PIN = os.environ.get("MOZI_PIN", "6328")
 ONLY_VIP = os.environ.get("MOZI_ONLY_VIP", "1") == "1"  # Robert: csak a VIP termek szinkronos vetítései
+EXTRA_TAGS = {t for t in os.environ.get("MOZI_EXTRA_TAGS", "").split(",") if t}  # pl. "IMAX"
 REFRESH_EVERY = int(os.environ.get("MOZI_REFRESH_MINUTES", "180")) * 60
 
 PEOPLE = [
@@ -337,7 +338,7 @@ def state():
         "SELECT key, film, cinema_name, day, time, auditorium, lang, tags, link, sold_out, source FROM shows"
         " WHERE day >= ? ORDER BY day, time", (today,))]
     if ONLY_VIP:
-        shows = [s for s in shows if "VIP" in s["tags"]]
+        shows = [s for s in shows if "VIP" in s["tags"] or EXTRA_TAGS & set(s["tags"])]
     keys = {s["key"] for s in shows}
     votes: dict[str, list] = defaultdict(list)
     counts = defaultdict(int)

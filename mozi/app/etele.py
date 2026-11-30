@@ -1,5 +1,6 @@
 """Etele Cinema (Etele Pláza) műsora a nyilvános api.etelecinema.hu JSON API-ból."""
 import json
+import re
 import os
 import urllib.request
 from datetime import date
@@ -10,6 +11,8 @@ API = "https://api.etelecinema.hu/api/v1/screenings?filters[screening_day_from]=
 UA = "Mozi-szavazo/1.0 (+https://mozi.it-varazslo.pro)"
 ONLY_DUBBED = os.environ.get("MOZI_ONLY_DUBBED", "1") == "1"
 CINEMA_NAME = "Etele Cinema"
+# Robert döntése szerint ezek az Etele prémium termek VIP-nek számítanak (üres = egyik sem)
+VIP_SCREENS = os.environ.get("MOZI_ETELE_VIP", "relax|recliner")
 
 
 def _title(movie: dict) -> str:
@@ -37,9 +40,9 @@ def parse(body: dict) -> list[dict]:
                     tags = []
                     screen_text = norm(" ".join([feature, str(screen.get("type") or "")] +
                                                 [t.get("name") or "" for t in screen.get("translations") or []]))
-                    if "vip" in screen_text:
+                    if "vip" in screen_text or (VIP_SCREENS and re.search(VIP_SCREENS, screen_text)):
                         tags.append("VIP")
-                    if feature and "vip" not in norm(feature):
+                    if feature and "vip" not in norm(feature) and "VIP" not in tags:
                         tags.append(feature)
                     if s.get("print_type") == "3D":
                         tags.append("3D")
