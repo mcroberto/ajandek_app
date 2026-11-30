@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Belépés · Mozi szavazó{% endblock %}
+{% block content %}
+<section class="card" id="pin-card">
+  <h2 class="center">Belépés</h2>
+  <p class="muted center">Írd be a négyjegyű PIN-kódot</p>
+  <form method="post" action="{{ url_for('pin') }}" id="pin-form">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input id="pin" name="pin" class="pin-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required aria-label="PIN-kód">
+    <div class="pin-dots" id="dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="pad" id="pad">
+      {% for k in ['1','2','3','4','5','6','7','8','9'] %}<button type="button" data-k="{{ k }}">{{ k }}</button>{% endfor %}
+      <span></span><button type="button" data-k="0">0</button><button type="button" class="ghost" data-k="del" aria-label="Törlés">⌫</button>
+    </div>
+    <noscript><button class="save">Belépés</button></noscript>
+  </form>
+</section>
+{% endblock %}

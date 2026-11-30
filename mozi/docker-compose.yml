@@ -1,0 +1,20 @@
+services:
+  mozi:
+    build: .
+    image: mozi:latest
+    container_name: mozi
+    restart: unless-stopped
+    environment:
+      - MOZI_PIN=6328
+    volumes:
+      - ./data:/data
+    # Csak a Caddy éri el; ha a Caddy is Dockerben fut, tedd egy közös hálózatra (lásd README).
+    ports:
+      - "127.0.0.1:8082:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

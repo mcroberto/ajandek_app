@@ -1,0 +1,6 @@
+# Cloudflare DNS: mozi A rekord a VPS IP-jére, Proxied. SSL/TLS mód: Full (strict).
+mozi.it-varazslo.pro {
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    reverse_proxy 127.0.0.1:8082   # ha a Caddy konténerben fut: reverse_proxy mozi:8000
+}

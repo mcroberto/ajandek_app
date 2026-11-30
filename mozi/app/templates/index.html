@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<main id="app" data-csrf="{{ csrf_token() }}" data-me="{{ me.id }}">
+  <div class="topbar">
+    <div class="me c-{{ me.id }}"><span class="av">{{ me.name[0] }}</span>Szia, {{ me.name }}!</div>
+    <form method="post" action="{{ url_for('switch') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="link">Nem te vagy?</button></form>
+  </div>
+
+  <section class="card slim">
+    <span class="label">Ki szavazott már</span>
+    <div class="status" id="status"></div>
+  </section>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="days" role="tablist" id="days"></div>
+  <div id="cinemas" class="stack"></div>
+
+  <button class="save" id="done" type="button">Végeztem, ezek jók nekem</button>
+  <div class="toast" id="toast" role="status"></div>
+
+  <section class="card result">
+    <h2>Közös időpont</h2>
+    <p class="muted small" id="result-sub"></p>
+    <div id="matches"></div>
+  </section>
+
+  <section class="card stack">
+    <h2 class="h-sm">Ki mikor ér rá</h2>
+    <div class="heat" id="heat"></div>
+    <div class="legend">
+      <span><i class="l0"></i>senki</span><span><i class="l1"></i>1 fő</span><span><i class="l2"></i>2 fő</span><span><i class="l3"></i>mindhárman</span>
+    </div>
+  </section>
+
+  <p class="note" id="note"></p>
+</main>
+{% endblock %}

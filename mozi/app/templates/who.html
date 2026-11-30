@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Ki vagy? · Mozi szavazó{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>Ki vagy?</h2>
+  <p class="muted">Válaszd ki magad, a szavazataidat ehhez a névhez mentjük.</p>
+  <form method="post" action="{{ url_for('who') }}" class="who">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% for p in people %}
+    <button name="person" value="{{ p.id }}" class="c-{{ p.id }}">
+      <span class="av">{{ p.name[0] }}</span>{{ p.name }}
+      <small>{{ 'már szavazott' if p.id in done else 'még nem szavazott' }}</small>
+    </button>
+    {% endfor %}
+  </form>
+</section>
+{% endblock %}

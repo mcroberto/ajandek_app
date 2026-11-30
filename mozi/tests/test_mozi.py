@@ -1,0 +1,81 @@
+"""Mozi szavazó tesztek. Futtatás: python tests/test_mozi.py"""
+import os
+import re
+import sys
+import tempfile
+from datetime import date, timedelta
+from pathlib import Path
+
+os.environ.update(DATA_DIR=tempfile.mkdtemp(), COOKIE_SECURE="0", MOZI_UPDATER="0")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
+
+import app as mozi  # noqa: E402
+import cinemacity  # noqa: E402
+
+app = mozi.app
+
+
+def tok(c):
+    return re.search(r'name="csrf" value="([^"]+)"', c.get("/").get_data(as_text=True)).group(1)
+
+
+def login(person):
+    c = app.test_client()
+    assert c.post("/pin", data={"csrf": tok(c), "pin": "6328"}).status_code == 302
+    assert c.post("/who", data={"csrf": tok(c), "person": person}).status_code == 302
+    c.tok = tok(c)
+    return c
+
+
+# hibás PIN, CSRF nélkül
+c = app.test_client()
+assert c.post("/pin", data={"csrf": tok(c), "pin": "1111"}).status_code == 401
+assert c.post("/pin", data={"pin": "6328"}).status_code == 400
+assert c.get("/api/state").status_code == 403
+
+g, v, r = login("gabor"), login("viktor"), login("robert")
+st = g.get("/api/state").get_json()
+assert [p["name"] for p in st["people"]] == ["Gábor", "Viktor", "Róbert"]
+assert st["shows"], "induló műsor hiányzik"
+assert all(s["film"] == "dune" for s in st["shows"])
+key = st["shows"][0]["key"]
+
+
+def vote(c, k, on=True):
+    return c.post("/api/vote", json={"key": k, "on": on}, headers={"X-CSRF": c.tok})
+
+
+assert vote(g, key).status_code == 200
+assert g.post("/api/vote", json={"key": key, "on": True}).status_code == 400  # CSRF fejléc nélkül
+assert vote(g, "nincs-ilyen").status_code == 404
+vote(v, key)
+st = vote(r, key).get_json()
+assert sorted(st["votes"][key]) == ["gabor", "robert", "viktor"]
+st = vote(r, key, False).get_json()
+assert "robert" not in st["votes"][key]
+st = g.post("/api/done", headers={"X-CSRF": g.tok}).get_json()
+assert next(p for p in st["people"] if p["id"] == "gabor")["done"]
+
+# Cinema City frissítés: a seed vetítésre adott szavazat átkerül a valós vetítésre
+seed = next(s for s in st["shows"] if s["key"] == key)
+api_show = {"key": "cc-123", "film": "dune", "cinema_id": "1", "cinema_name": "Aréna" if "Aréna" in seed["cinema_name"] else "Allee",
+            "day": seed["day"], "time": seed["time"], "auditorium": "IMAX", "lang": "szinkronos", "tags": ["IMAX"],
+            "link": "https://www.cinemacity.hu/x", "sold_out": False}
+doom = dict(api_show, key="cc-456", film="doom", time="21:00", tags=["VIP"])
+assert mozi.store_shows([api_show, doom]) == 2
+st = g.get("/api/state").get_json()
+assert {s["key"] for s in st["shows"]} == {"cc-123", "cc-456"}, st["shows"]
+assert sorted(st["votes"]["cc-123"]) == ["gabor", "viktor"]
+
+# filmcím felismerés
+assert cinemacity.film_key("Dűne – Harmadik rész") == "dune"
+assert cinemacity.film_key("Bosszúállók: Doctor Doom ébredése") == "doom"
+assert cinemacity.film_key("Avengers: Doomsday") == "doom"
+assert cinemacity.film_key("Dűne") is None
+assert cinemacity.tags_for(["2d", "dubbed", "vip"], "", "Allee") == ["VIP"]
+
+# fejlécek
+resp = g.get("/")
+assert "script-src 'self'" in resp.headers["Content-Security-Policy"]
+assert "Szia, Gábor" in resp.get_data(as_text=True)
+print("OK")
