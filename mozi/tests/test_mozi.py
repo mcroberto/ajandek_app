@@ -6,7 +6,7 @@ import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 
-os.environ.update(DATA_DIR=tempfile.mkdtemp(), COOKIE_SECURE="0", MOZI_UPDATER="0")
+os.environ.update(DATA_DIR=tempfile.mkdtemp(), COOKIE_SECURE="0", MOZI_UPDATER="0", MOZI_ONLY_VIP="0")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 
 import app as mozi  # noqa: E402
@@ -105,6 +105,14 @@ assert mozi.store_shows(es, "etele") == 1
 st = g.get("/api/state").get_json()
 assert {"cc-123", "cc-456", "etele-a1"} <= {s["key"] for s in st["shows"]}  # a CC sorok megmaradnak
 assert next(s for s in st["shows"] if s["key"] == "etele-a1")["cinema"] == "etele"
+
+# csak VIP mód: a doom (VIP) vetítés marad, a többi rejtve
+mozi.ONLY_VIP = True
+st = g.get("/api/state").get_json()
+assert {s["key"] for s in st["shows"]} == {"cc-456"}, [s["key"] for s in st["shows"]]
+mozi.ONLY_VIP = False
+assert etele.parse({"data": {"m": {"movie": {"translations": [{"locale": "hu", "title": "Dűne: Harmadik rész"}]}, "screenings": {"2026-12-17": {"19:00": {
+    "v": {"id": "v", "speaking_type": "DUB", "screen": {"translations": [{"locale": "hu", "name": "VIP terem"}]}}}}}}}})[0]["tags"] == ["VIP"]
 
 # fejlécek
 resp = g.get("/")

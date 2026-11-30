@@ -87,7 +87,7 @@
             <span class="dots">${v.map((p) => `<i class="c-${p.id}" title="${esc(p.name)}"></i>`).join("")}</span></button>`;
         }).join("")}</div>
         ${list[0].link ? `<a class="buy" href="${esc(list[0].link)}" target="_blank" rel="noopener">Jegyvásárlás a Cinema City oldalán ↗</a>` : ""}</section>`;
-    }).join("") : `<div class="card empty">A ${esc(rel.title)} szinkronos vetítései még nincsenek meghirdetve (bemutató: ${rel.release.slice(5).replace("-", "/")}).<br>Amint a Cinema City kiteszi őket, itt megjelennek.</div>`;
+    }).join("") : `<div class="card empty">A ${esc(rel.title)} VIP termes szinkronos vetítései még nincsenek meghirdetve (bemutató: ${rel.release.slice(5).replace("-", "/")}).<br>Amint a Cinema City kiteszi őket, itt megjelennek.</div>`;
     // eredmény
     const rows = [];
     S.shows.forEach((s) => { const v = voters(s.key); if (v.length >= 2) rows.push({s, v}); });
@@ -112,7 +112,7 @@
     });
     $("heat").innerHTML = h + "</table>";
     const upd = S.updated_at ? new Date(S.updated_at * 1000).toLocaleString("hu-HU", {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"}) : null;
-    $("note").textContent = "Csak a magyar szinkronos vetítések, a budapesti Cinema City mozik (VIP termekkel együtt) és az Etele Cinema műsorából. " +
+    $("note").textContent = "Csak a VIP termek magyar szinkronos vetítései (budapesti Cinema City és Etele Cinema). " +
       (upd ? `Műsor frissítve: ${upd}.` : "A műsort pár óránként automatikusan frissítjük.");
     renderMap();
     renderFood();

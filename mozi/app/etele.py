@@ -35,7 +35,9 @@ def parse(body: dict) -> list[dict]:
                     screen = s.get("screen") or {}
                     feature = (screen.get("feature") or "").strip()
                     tags = []
-                    if "vip" in norm(feature):
+                    screen_text = norm(" ".join([feature, str(screen.get("type") or "")] +
+                                                [t.get("name") or "" for t in screen.get("translations") or []]))
+                    if "vip" in screen_text:
                         tags.append("VIP")
                     if feature and "vip" not in norm(feature):
                         tags.append(feature)
