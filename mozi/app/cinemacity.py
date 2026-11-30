@@ -13,7 +13,8 @@ from datetime import date, timedelta
 
 BASE = "https://www.cinemacity.hu/hu/data-api-service/v1/quickbook/10102"
 UA = "Mozi-szavazo/1.0 (+https://mozi.it-varazslo.pro)"
-CINEMA_FILTER = os.environ.get("MOZI_CINEMAS", "allee|arena")
+CINEMA_FILTER = os.environ.get(
+    "MOZI_CINEMAS", "allee|arena|westend|mammut|campona|duna ?plaza|sugar|polus|savoya|budapest")
 ONLY_DUBBED = os.environ.get("MOZI_ONLY_DUBBED", "1") == "1"
 DAYS_AHEAD = int(os.environ.get("MOZI_DAYS_AHEAD", "45"))
 

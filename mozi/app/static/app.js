@@ -32,7 +32,6 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const WD = ["vas", "hét", "kedd", "sze", "csüt", "pén", "szo"];
   const dayInfo = (d) => { const x = new Date(d + "T12:00:00"); return {w: WD[x.getDay()], n: x.getDate(), m: x.getMonth() + 1}; };
-  const room = (a) => /^\d+$/.test(a || "") ? a + ". terem" : (a || "");
   const short = (name) => name.replace(/^Cinema City\s*/i, "");
   let S = null, film = null, day = null, busy = false;
   try { film = localStorage.getItem("film"); } catch (_) {}
@@ -84,7 +83,7 @@
           const v = voters(s.key), mine = v.some((p) => p.id === ME);
           return `<button class="chip c-${ME} ${mine ? "mine" : ""} ${v.length === N() ? "all" : ""} ${s.sold_out ? "sold" : ""}" data-k="${esc(s.key)}" aria-pressed="${mine}">
             <span class="t"><span class="box"></span>${esc(s.time)}</span>
-            <span class="aud">${esc(room(s.auditorium) || s.tags.filter((t) => t !== "VIP").join(" ") || "szinkronos")}${s.sold_out ? " · telt ház" : ""}</span>
+            <span class="aud">${esc(s.tags.filter((t) => t !== "VIP").join(" ") || "szinkronos")}${s.sold_out ? " · telt ház" : ""}</span>
             <span class="dots">${v.map((p) => `<i class="c-${p.id}" title="${esc(p.name)}"></i>`).join("")}</span></button>`;
         }).join("")}</div>
         ${list[0].link ? `<a class="buy" href="${esc(list[0].link)}" target="_blank" rel="noopener">Jegyvásárlás a Cinema City oldalán ↗</a>` : ""}</section>`;
@@ -97,7 +96,7 @@
     $("result-sub").textContent = full ? `${full} időpont jó mindenkinek.` : rows.length ? "Még nincs olyan időpont, ami mindenkinek jó. A legközelebbiek:" : "Ha legalább ketten ugyanazt jelölitek, itt megjelenik.";
     $("matches").innerHTML = rows.slice(0, 8).map(({s, v}) => {
       const i = dayInfo(s.day), f = S.films.find((x) => x.id === s.film);
-      return `<div class="match"><span class="when">${i.w} ${i.m}/${i.n} ${esc(s.time)}</span><span class="where">${esc(f.title)}<br><span>${esc(short(s.cinema_name))}${s.auditorium ? " · " + esc(room(s.auditorium)) : ""}</span></span><span class="n ${v.length === N() ? "" : "part"}">${v.length === N() ? "★ mind" : v.map((p) => esc(p.name)).join(" + ")}</span></div>`;
+      return `<div class="match"><span class="when">${i.w} ${i.m}/${i.n} ${esc(s.time)}</span><span class="where">${esc(f.title)}<br><span>${esc(short(s.cinema_name))}</span></span><span class="n ${v.length === N() ? "" : "part"}">${v.length === N() ? "★ mind" : v.map((p) => esc(p.name)).join(" + ")}</span></div>`;
     }).join("");
     // hőtérkép: napok × idősáv, mindkét film
     const allDays = [...new Set(S.shows.map((s) => s.day))].slice(0, 14);
@@ -113,7 +112,7 @@
     });
     $("heat").innerHTML = h + "</table>";
     const upd = S.updated_at ? new Date(S.updated_at * 1000).toLocaleString("hu-HU", {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"}) : null;
-    $("note").textContent = "Csak a magyar szinkronos vetítések, a Cinema City Allee és Aréna (VIP termekkel együtt) műsorából. " +
+    $("note").textContent = "Csak a magyar szinkronos vetítések, a budapesti Cinema City mozik (VIP termekkel együtt) műsorából. " +
       (upd ? `Műsor frissítve: ${upd}.` : "A műsort pár óránként automatikusan frissítjük.");
   }
 

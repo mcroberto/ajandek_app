@@ -7,7 +7,7 @@ vetítéseire. Cím: https://mozi.it-varazslo.pro
 - "Ki vagy?": Gábor, Viktor, Róbert (a lista az `app/app.py` `PEOPLE` változójában van).
 - Moziként csoportosítva az időpontok, több is bejelölhető. Minden időponton látszik, ki jelölte,
   felül, hogy ki szavazott már, alul a **közös időpont** (mindenkinek jó) és egy nap × napszak hőtérkép.
-- Csak a **magyar szinkronos** vetítések, a Cinema City Allee és Aréna mozik (VIP termekkel együtt) műsorából.
+- Csak a **magyar szinkronos** vetítések, a budapesti Cinema City mozik (Allee, Aréna, Westend, Mammut, Campona, Duna Pláza…, VIP termekkel együtt) műsorából.
 
 ## Műsor
 
@@ -17,7 +17,7 @@ lecseréli, a rá adott szavazatokat átviszi. Beállítások:
 
 | Változó | Alap | Jelentés |
 |---|---|---|
-| `MOZI_CINEMAS` | `allee\|arena` | mozinév szűrő (regex, ékezet nélkül, kisbetűvel) |
+| `MOZI_CINEMAS` | `allee\|arena\|westend\|mammut\|…` | mozinév szűrő (regex, ékezet nélkül, kisbetűvel) |
 | `MOZI_ONLY_DUBBED` | `1` | `0`: a feliratos vetítések is látszanak |
 | `MOZI_REFRESH_MINUTES` | `180` | frissítési gyakoriság |
 
