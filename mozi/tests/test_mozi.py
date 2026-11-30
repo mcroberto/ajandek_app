@@ -74,6 +74,24 @@ assert cinemacity.film_key("Avengers: Doomsday") == "doom"
 assert cinemacity.film_key("Dűne") is None
 assert cinemacity.tags_for(["2d", "dubbed", "vip"], "", "Allee") == ["VIP"]
 
+# kajáldák, mozik
+import json, time as _t  # noqa: E402
+import places  # noqa: E402
+assert places.kind_of({"amenity": "fast_food", "cuisine": "burger"}) == "burger"
+assert places.kind_of({"amenity": "restaurant", "cuisine": "italian;pizza"}) == "pizza"
+assert places.kind_of({"amenity": "fast_food", "cuisine": "kebab"}) == "streetfood"
+assert places.kind_of({"amenity": "restaurant", "cuisine": "hungarian"}) is None
+assert places.cinema_for("Duna Pláza")["key"] == "dunaplaza"
+with app.app_context():
+    db = mozi.get_db()
+    db.execute("INSERT INTO places VALUES ('arena', ?, ?)", (json.dumps([{"name": "Burger Bár", "kind": "burger", "dist": 300,
+               "lat": 47.5, "lon": 19.09, "hours": ""}]), int(_t.time())))
+    db.commit()
+st = g.get("/api/state").get_json()
+arena = next(c for c in st["cinemas"] if c["key"] == "arena")
+assert arena["food"][0]["name"] == "Burger Bár"
+assert next(s for s in st["shows"] if s["key"] == "cc-123")["cinema"] in ("arena", "allee")
+
 # fejlécek
 resp = g.get("/")
 assert "script-src 'self'" in resp.headers["Content-Security-Policy"]

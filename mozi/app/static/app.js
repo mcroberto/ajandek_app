@@ -114,7 +114,66 @@
     const upd = S.updated_at ? new Date(S.updated_at * 1000).toLocaleString("hu-HU", {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"}) : null;
     $("note").textContent = "Csak a magyar szinkronos vetítések, a budapesti Cinema City mozik (VIP termekkel együtt) műsorából. " +
       (upd ? `Műsor frissítve: ${upd}.` : "A műsort pár óránként automatikusan frissítjük.");
+    renderMap();
+    renderFood();
   }
+
+
+  // ---- Metrótérkép (saját sématérkép, nem interaktív)
+  const METRO = {
+    m1: [[47.4970,19.0510],[47.4977,19.0545],[47.5027,19.0586],[47.5055,19.0635],[47.5092,19.0680],[47.5143,19.0777],[47.5185,19.0820],[47.5245,19.0915]],
+    m2: [[47.5003,19.0240],[47.5075,19.0245],[47.5065,19.0390],[47.5075,19.0458],[47.4977,19.0545],[47.4935,19.0605],[47.4965,19.0705],[47.5003,19.0830],[47.5017,19.0985],[47.5040,19.1120],[47.5040,19.1365]],
+    m3: [[47.5600,19.0910],[47.5450,19.0690],[47.5340,19.0630],[47.5180,19.0635],[47.5110,19.0565],[47.4977,19.0545],[47.4895,19.0620],[47.4860,19.0710],[47.4760,19.0965],[47.4630,19.1490]],
+    m4: [[47.4640,19.0200],[47.4690,19.0290],[47.4740,19.0460],[47.4775,19.0470],[47.4840,19.0530],[47.4870,19.0590],[47.4895,19.0620],[47.4935,19.0720],[47.4965,19.0790],[47.5003,19.0830]],
+  };
+  const LABELS = [["Deák tér",47.4977,19.0545,"r"],["Keleti",47.5003,19.0830,"r"],["Örs vezér tere",47.5040,19.1365,"b"],["Kelenföld",47.4640,19.0200,"b"],
+    ["Újpest-központ",47.5600,19.0910,"r"],["Kőbánya-Kispest",47.4630,19.1490,"l"],["Kálvin tér",47.4895,19.0620,"r"]];
+  const RIVER = [[47.600,19.062],[47.570,19.066],[47.548,19.058],[47.533,19.052],[47.518,19.046],[47.506,19.044],[47.497,19.047],[47.486,19.055],[47.475,19.064],[47.458,19.070],[47.440,19.066],[47.420,19.055],[47.395,19.040]];
+  const B = {n: 47.566, s: 47.452, w: 18.998, e: 19.158}, W = 400, K = W / ((B.e - B.w) * Math.cos(47.48 * Math.PI / 180));
+  const H = Math.round((B.n - B.s) * K);
+  const P = ([la, lo]) => [((lo - B.w) * Math.cos(47.48 * Math.PI / 180) * K).toFixed(1), ((B.n - la) * K).toFixed(1)];
+  const path = (pts) => "M" + pts.map((p) => P(p).join(",")).join("L");
+  function renderMap() {
+    const active = new Set(S.shows.filter((s) => s.film === film).map((s) => s.cinema));
+    const full = new Set(S.shows.filter((s) => voters(s.key).length === N()).map((s) => s.cinema));
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Budapest metróvonalai és a mozik">`;
+    svg += `<text class="buda" x="14" y="${H * 0.22}">BUDA</text><text class="pest" x="${W - 84}" y="${H * 0.30}">PEST</text>`;
+    svg += `<path class="river" d="${path(RIVER)}"/>`;
+    Object.entries(METRO).forEach(([k, pts]) => { svg += `<path class="line" stroke="var(--${k})" d="${path(pts)}"/>`; });
+    Object.entries(METRO).forEach(([k, pts]) => pts.forEach((p) => { const [x, y] = P(p); svg += `<circle class="st" stroke="var(--${k})" cx="${x}" cy="${y}" r="3"/>`; }));
+    LABELS.forEach(([t, la, lo, pos]) => { const [x, y] = P([la, lo]).map(Number);
+      const dx = pos === "l" ? -7 : pos === "b" ? 0 : 7, dy = pos === "b" ? 15 : 3.5, anchor = pos === "l" ? "end" : pos === "b" ? "middle" : "start";
+      svg += `<text class="st-label" x="${x + dx}" y="${y + dy}" text-anchor="${anchor}">${esc(t)}</text>`; });
+    S.cinemas.forEach((c) => { const off = c.lat < B.s + 0.004; let [x, y] = P([Math.max(c.lat, B.s + 0.006), c.lon]).map(Number); const left = c.lon < 19.04 && !off;
+      if (off) { y = H - 12; x = Math.max(x, 14); }
+      const label = off ? `${c.name} ↓ (délen, a térképen kívül)` : c.name;
+      svg += `<g class="cin ${active.has(c.key) ? "" : "dim"}"><circle cx="${x}" cy="${y}" r="${full.has(c.key) ? 10 : 8}"/>${full.has(c.key) ? `<text class="star" x="${x}" y="${y + 3.5}" text-anchor="middle">★</text>` : ""}<text x="${left ? x - 13 : x + 13}" y="${y + 4.5}" text-anchor="${left ? "end" : "start"}">${esc(label)}</text></g>`; });
+    $("map").innerHTML = svg + "</svg>";
+    $("cinema-list").innerHTML = S.cinemas.filter((c) => active.has(c.key)).map((c) => `<li><b>${esc(c.name)}</b><span>${esc(c.metro)}</span></li>`).join("");
+  }
+
+  // ---- Kaja a mozi körül
+  let foodCin = null;
+  const KIND = {burger: ["B", "Burger"], pizza: ["P", "Pizza"], streetfood: ["S", "Streetfood"]};
+  function renderFood() {
+    const cins = S.cinemas.filter((c) => S.shows.some((s) => s.film === film && s.cinema === c.key));
+    if (!cins.length) { $("food-tabs").innerHTML = ""; $("food").innerHTML = '<p class="muted small">Ehhez a filmhez még nincs műsor.</p>'; return; }
+    if (!cins.some((c) => c.key === foodCin)) {
+      const today = S.shows.find((s) => s.film === film && s.day === day);
+      foodCin = (today && today.cinema) || cins[0].key;
+    }
+    $("food-tabs").innerHTML = cins.map((c) => `<button type="button" data-fc="${c.key}" aria-selected="${c.key === foodCin}">${esc(c.name)}</button>`).join("");
+    const c = cins.find((x) => x.key === foodCin);
+    if (!c.food.length) { $("food").innerHTML = '<p class="muted small">A környékbeli helyeket most töltjük be, pár perc múlva itt lesznek.</p>'; return; }
+    $("food").innerHTML = Object.entries(KIND).map(([k, [ic, lab]]) => {
+      const list = c.food.filter((p) => p.kind === k);
+      if (!list.length) return "";
+      return `<div class="food-group"><h3>${lab}</h3>${list.map((p) => `<a class="place" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">
+        <span class="ico ${k}">${ic}</span><span class="pi"><span class="pn">${esc(p.name)}</span><span class="pm">${p.hours ? esc(p.hours) : "Megnyitás a térképen ↗"}</span></span>
+        <span class="pd">${p.dist < 120 ? "a plázában" : p.dist + " m"}</span></a>`).join("")}</div>`;
+    }).join("");
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-fc]"); if (b) { foodCin = b.dataset.fc; renderFood(); } });
 
   async function load() { S = await api("/api/state"); render(); }
 

@@ -1,5 +1,15 @@
 {% extends "base.html" %}
+{% block wrapclass %}wide{% endblock %}
 {% block content %}
+<div class="layout">
+<aside class="side side-map" aria-label="Metrótérkép">
+  <section class="card stack">
+    <h2 class="h-sm">Mozik a metró mentén</h2>
+    <div id="map" class="map"></div>
+    <div class="legend metro-legend"><span><i class="m1"></i>M1</span><span><i class="m2"></i>M2</span><span><i class="m3"></i>M3</span><span><i class="m4"></i>M4</span><span><i class="pin"></i>mozi</span></div>
+    <ul id="cinema-list" class="cinema-list"></ul>
+  </section>
+</aside>
 <main id="app" data-csrf="{{ csrf_token() }}" data-me="{{ me.id }}">
   <div class="topbar">
     <div class="me c-{{ me.id }}"><span class="av">{{ me.name[0] }}</span>Szia, {{ me.name }}!</div>
@@ -34,4 +44,14 @@
 
   <p class="note" id="note"></p>
 </main>
+<aside class="side side-food" aria-label="Kaja a mozi körül">
+  <section class="card stack">
+    <h2 class="h-sm">Előtte kaja</h2>
+    <p class="muted small">Burger, pizza és streetfood 1 km-en belül.</p>
+    <div class="food-tabs" id="food-tabs"></div>
+    <div id="food"></div>
+    <p class="note">Helyek: © OpenStreetMap közreműködők. A nyitvatartást indulás előtt nézd meg a térképen.</p>
+  </section>
+</aside>
+</div>
 {% endblock %}

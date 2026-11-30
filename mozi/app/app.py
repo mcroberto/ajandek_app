@@ -15,6 +15,7 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import cinemacity
+import places
 
 log = logging.getLogger("mozi")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -96,6 +97,7 @@ CREATE TABLE IF NOT EXISTS votes (
 );
 CREATE TABLE IF NOT EXISTS done (person TEXT PRIMARY KEY, done_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS places (cinema TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at INTEGER NOT NULL);
 """
 
 
@@ -189,10 +191,32 @@ def refresh():
         _refresh_lock.release()
 
 
+def refresh_places(max_age: int = 7 * 24 * 3600):
+    """Környékbeli kajáldák (OSM) hetente."""
+    db = connect()
+    fresh = {r["cinema"] for r in db.execute("SELECT cinema FROM places WHERE updated_at > ?", (int(time.time()) - max_age,))}
+    db.close()
+    todo = [c for c in places.CINEMAS if c["key"] not in fresh]
+    for c in todo:
+        try:
+            data = places.fetch_cinema(c)
+        except Exception as exc:
+            log.warning("OSM kajáldák (%s) sikertelen: %r", c["key"], exc)
+            continue
+        db = connect()
+        with db:
+            db.execute("INSERT OR REPLACE INTO places(cinema, data, updated_at) VALUES (?,?,?)",
+                       (c["key"], json.dumps(data, ensure_ascii=False), int(time.time())))
+        db.close()
+        log.info("OSM kajáldák (%s): %d hely", c["key"], len(data))
+        time.sleep(3)
+
+
 def _updater():
     time.sleep(5)
     while True:
         refresh()
+        refresh_places()
         time.sleep(REFRESH_EVERY)
 
 
@@ -317,12 +341,19 @@ def state():
             counts[r["person"]] += 1
     done = done_people()
     meta = dict(db.execute("SELECT k, v FROM meta").fetchall())
+    for s in shows:
+        c = places.cinema_for(s["cinema_name"])
+        s["cinema"] = c["key"] if c else None
+    food = {r["cinema"]: json.loads(r["data"]) for r in db.execute("SELECT cinema, data FROM places")}
+    cinemas = [{k: c[k] for k in ("key", "name", "addr", "lat", "lon", "metro")} | {"food": food.get(c["key"], [])}
+               for c in places.CINEMAS]
     return jsonify(
         me=me(),
         people=[p | {"count": counts[p["id"]], "done": p["id"] in done} for p in PEOPLE],
         films=FILMS,
         shows=shows,
         votes=votes,
+        cinemas=cinemas,
         updated_at=int(meta["updated_at"]) if meta.get("updated_at") else None,
     )
 
