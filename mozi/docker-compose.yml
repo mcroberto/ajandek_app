@@ -8,9 +8,10 @@ services:
       - MOZI_PIN=6328
     volumes:
       - ./data:/data
-    # Csak a Caddy éri el; ha a Caddy is Dockerben fut, tedd egy közös hálózatra (lásd README).
-    ports:
-      - "127.0.0.1:8082:8000"
+    # Nincs kiengedett port: a Caddy konténer a közös "web" hálózaton éri el (reverse_proxy mozi:8000).
+    networks:
+      - web
+    mem_limit: 256m
     read_only: true
     tmpfs:
       - /tmp
@@ -18,3 +19,7 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+
+networks:
+  web:
+    external: true

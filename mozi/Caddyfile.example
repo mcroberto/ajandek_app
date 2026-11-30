@@ -2,5 +2,6 @@
 mozi.it-varazslo.pro {
     encode zstd gzip
     header Strict-Transport-Security "max-age=31536000; includeSubDomains"
-    reverse_proxy 127.0.0.1:8082   # ha a Caddy konténerben fut: reverse_proxy mozi:8000
+    reverse_proxy mozi:8000   # a VPS-en a Caddy konténerben fut, a "web" hálózaton
+    # + ugyanaz a Cloudflare origin cert "tls" sor, mint az ajandek blokkban
 }
