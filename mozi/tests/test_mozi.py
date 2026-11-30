@@ -109,7 +109,7 @@ assert next(s for s in st["shows"] if s["key"] == "etele-a1")["cinema"] == "etel
 # csak VIP mód: a doom (VIP) vetítés marad, a többi rejtve
 mozi.ONLY_VIP = True
 st = g.get("/api/state").get_json()
-assert {s["key"] for s in st["shows"]} == {"cc-456"}, [s["key"] for s in st["shows"]]
+assert {s["key"] for s in st["shows"]} == {"cc-123", "cc-456"}, [s["key"] for s in st["shows"]]  # IMAX + VIP; etele-a1 (Pixel Room) rejtve
 mozi.ONLY_VIP = False
 assert etele.parse({"data": {"m": {"movie": {"translations": [{"locale": "hu", "title": "Dűne: Harmadik rész"}]}, "screenings": {"2026-12-17": {"19:00": {
     "v": {"id": "v", "speaking_type": "DUB", "screen": {"translations": [{"locale": "hu", "name": "VIP terem"}]}}}}}}}})[0]["tags"] == ["VIP"]

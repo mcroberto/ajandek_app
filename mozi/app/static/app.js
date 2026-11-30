@@ -112,7 +112,7 @@
     });
     $("heat").innerHTML = h + "</table>";
     const upd = S.updated_at ? new Date(S.updated_at * 1000).toLocaleString("hu-HU", {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"}) : null;
-    $("note").textContent = "Csak a VIP termek magyar szinkronos vetítései (budapesti Cinema City és Etele Cinema). " +
+    $("note").textContent = "Csak a VIP, IMAX és Etele Relax/Recliner termek magyar szinkronos vetítései. " +
       (upd ? `Műsor frissítve: ${upd}.` : "A műsort pár óránként automatikusan frissítjük.");
     renderMap();
     renderFood();
