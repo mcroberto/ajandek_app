@@ -112,7 +112,7 @@
     });
     $("heat").innerHTML = h + "</table>";
     const upd = S.updated_at ? new Date(S.updated_at * 1000).toLocaleString("hu-HU", {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"}) : null;
-    $("note").textContent = "Csak a magyar szinkronos vetítések, a budapesti Cinema City mozik (VIP termekkel együtt) műsorából. " +
+    $("note").textContent = "Csak a magyar szinkronos vetítések, a budapesti Cinema City mozik (VIP termekkel együtt) és az Etele Cinema műsorából. " +
       (upd ? `Műsor frissítve: ${upd}.` : "A műsort pár óránként automatikusan frissítjük.");
     renderMap();
     renderFood();
@@ -126,7 +126,7 @@
     m3: [[47.5600,19.0910],[47.5450,19.0690],[47.5340,19.0630],[47.5180,19.0635],[47.5110,19.0565],[47.4977,19.0545],[47.4895,19.0620],[47.4860,19.0710],[47.4760,19.0965],[47.4630,19.1490]],
     m4: [[47.4640,19.0200],[47.4690,19.0290],[47.4740,19.0460],[47.4775,19.0470],[47.4840,19.0530],[47.4870,19.0590],[47.4895,19.0620],[47.4935,19.0720],[47.4965,19.0790],[47.5003,19.0830]],
   };
-  const LABELS = [["Deák tér",47.4977,19.0545,"r"],["Keleti",47.5003,19.0830,"r"],["Örs vezér tere",47.5040,19.1365,"b"],["Kelenföld",47.4640,19.0200,"b"],
+  const LABELS = [["Deák tér",47.4977,19.0545,"r"],["Keleti",47.5003,19.0830,"r"],["Örs vezér tere",47.5040,19.1365,"b"],
     ["Újpest-központ",47.5600,19.0910,"r"],["Kőbánya-Kispest",47.4630,19.1490,"l"],["Kálvin tér",47.4895,19.0620,"r"]];
   const RIVER = [[47.600,19.062],[47.570,19.066],[47.548,19.058],[47.533,19.052],[47.518,19.046],[47.506,19.044],[47.497,19.047],[47.486,19.055],[47.475,19.064],[47.458,19.070],[47.440,19.066],[47.420,19.055],[47.395,19.040]];
   const B = {n: 47.566, s: 47.452, w: 18.998, e: 19.158}, W = 400, K = W / ((B.e - B.w) * Math.cos(47.48 * Math.PI / 180));

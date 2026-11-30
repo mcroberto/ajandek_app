@@ -15,6 +15,7 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import cinemacity
+import etele
 import places
 
 log = logging.getLogger("mozi")
@@ -142,7 +143,7 @@ init_db()
 _refresh_lock = threading.Lock()
 
 
-def store_shows(shows: list[dict]) -> int:
+def store_shows(shows: list[dict], source: str = "api") -> int:
     """Az API-ból jött vetítések mentése. Seed sorok cseréje, eltűnt jövőbeli vetítések törlése."""
     db = connect()
     now = int(time.time())
@@ -150,13 +151,13 @@ def store_shows(shows: list[dict]) -> int:
         for s in shows:
             db.execute(
                 "INSERT INTO shows(key, film, cinema_id, cinema_name, day, time, auditorium, lang, tags, link, sold_out,"
-                " source, seen_at) VALUES (?,?,?,?,?,?,?,?,?,?,?, 'api', ?) ON CONFLICT(key) DO UPDATE SET"
+                " source, seen_at) VALUES (?,?,?,?,?,?,?,?,?,?,?, ?, ?) ON CONFLICT(key) DO UPDATE SET"
                 " film=excluded.film, cinema_id=excluded.cinema_id, cinema_name=excluded.cinema_name, day=excluded.day,"
                 " time=excluded.time, auditorium=excluded.auditorium, lang=excluded.lang, tags=excluded.tags,"
-                " link=excluded.link, sold_out=excluded.sold_out, source='api', seen_at=excluded.seen_at",
+                " link=excluded.link, sold_out=excluded.sold_out, source=excluded.source, seen_at=excluded.seen_at",
                 (s["key"], s["film"], s["cinema_id"], s["cinema_name"], s["day"], s["time"], s["auditorium"],
-                 s["lang"], json.dumps(s["tags"]), s["link"], int(s["sold_out"]), now))
-        if shows:
+                 s["lang"], json.dumps(s["tags"]), s["link"], int(s["sold_out"]), source, now))
+        if shows and source == "api":
             # seed sorok: a szavazatok átvitele a megfelelő valós vetítésre, aztán törlés
             for seed in db.execute("SELECT * FROM shows WHERE source='seed'").fetchall():
                 token = cinemacity.norm(seed["cinema_name"]).replace("cinema city", "").strip()
@@ -168,7 +169,8 @@ def store_shows(shows: list[dict]) -> int:
                 db.execute("DELETE FROM votes WHERE show_key=?", (seed["key"],))
                 db.execute("DELETE FROM shows WHERE key=?", (seed["key"],))
             # a Cinema City-nél már nem szereplő jövőbeli vetítések
-            db.execute("DELETE FROM shows WHERE source='api' AND seen_at < ? AND day >= ?", (now, date.today().isoformat()))
+        if shows:
+            db.execute("DELETE FROM shows WHERE source=? AND seen_at < ? AND day >= ?", (source, now, date.today().isoformat()))
         db.execute("INSERT OR REPLACE INTO meta(k, v) VALUES ('updated_at', ?)", (str(now),))
     db.close()
     return len(shows)
@@ -178,15 +180,16 @@ def refresh():
     if not _refresh_lock.acquire(blocking=False):
         return
     try:
-        shows = cinemacity.fetch()
-        n = store_shows(shows)
-        log.info("Cinema City frissítés kész: %d szinkronos vetítés", n)
-    except Exception as exc:  # hálózati / formátumhiba: marad a régi műsor
-        log.warning("Cinema City frissítés sikertelen: %r", exc)
-        db = connect()
-        with db:
-            db.execute("INSERT OR REPLACE INTO meta(k, v) VALUES ('last_error', ?)", (f"{int(time.time())} {exc!r}"[:300],))
-        db.close()
+        for name, source, fetcher in (("Cinema City", "api", cinemacity.fetch), ("Etele Cinema", "etele", etele.fetch)):
+            try:
+                n = store_shows(fetcher(), source)
+                log.info("%s frissítés kész: %d szinkronos vetítés", name, n)
+            except Exception as exc:  # hálózati / formátumhiba: marad a régi műsor
+                log.warning("%s frissítés sikertelen: %r", name, exc)
+                db = connect()
+                with db:
+                    db.execute("INSERT OR REPLACE INTO meta(k, v) VALUES ('last_error', ?)", (f"{int(time.time())} {name} {exc!r}"[:300],))
+                db.close()
     finally:
         _refresh_lock.release()
 

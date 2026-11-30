@@ -22,6 +22,8 @@ CINEMAS = [
      "lat": 47.5128, "lon": 19.0593, "metro": "M3 Nyugati pályaudvar"},
     {"key": "mammut", "match": "mammut", "name": "Mammut", "addr": "II., Lövőház u. 2–6.",
      "lat": 47.5085, "lon": 19.0255, "metro": "M2 Széll Kálmán tér"},
+    {"key": "etele", "match": "etele", "name": "Etele", "addr": "XI., Hadak útja 1. (Etele Pláza)",
+     "lat": 47.4637, "lon": 19.0222, "metro": "M4 Kelenföld vasútállomás"},
     {"key": "dunaplaza", "match": "duna", "name": "Duna Pláza", "addr": "XIII., Váci út 178.",
      "lat": 47.5466, "lon": 19.0712, "metro": "M3 Gyöngyösi utca"},
 ]

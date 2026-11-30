@@ -92,6 +92,20 @@ arena = next(c for c in st["cinemas"] if c["key"] == "arena")
 assert arena["food"][0]["name"] == "Burger Bár"
 assert next(s for s in st["shows"] if s["key"] == "cc-123")["cinema"] in ("arena", "allee")
 
+# Etele Cinema API feldolgozás
+import etele  # noqa: E402
+body = {"data": {"m1": {"movie": {"translations": [{"locale": "hu", "title": "Dűne: Harmadik rész"}]}, "screenings": {"2026-12-17": {"10:45": {
+    "a1": {"id": "a1", "screening_time_day": "2026-12-17", "screening_time_time": "10:45", "print_type": "2D", "speaking_type": "DUB",
+           "screen": {"feature": "Pixel Room", "number": 5}},
+    "a2": {"id": "a2", "screening_time_day": "2026-12-17", "screening_time_time": "10:45", "speaking_type": "ORG", "screen": {}}}}}},
+    "m2": {"movie": {"translations": [{"locale": "hu", "title": "Bosszúállók: Végjáték ráadás"}]}, "screenings": {}}}}
+es = etele.parse(body)
+assert [(e["key"], e["tags"], e["link"]) for e in es] == [("etele-a1", ["Pixel Room"], "https://etelecinema.hu/jegyvasarlas/a1")], es
+assert mozi.store_shows(es, "etele") == 1
+st = g.get("/api/state").get_json()
+assert {"cc-123", "cc-456", "etele-a1"} <= {s["key"] for s in st["shows"]}  # a CC sorok megmaradnak
+assert next(s for s in st["shows"] if s["key"] == "etele-a1")["cinema"] == "etele"
+
 # fejlécek
 resp = g.get("/")
 assert "script-src 'self'" in resp.headers["Content-Security-Policy"]
