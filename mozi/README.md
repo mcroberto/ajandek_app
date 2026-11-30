@@ -8,7 +8,7 @@ vetítéseire. Cím: https://mozi.it-varazslo.pro
 - Moziként csoportosítva az időpontok, több is bejelölhető. Minden időponton látszik, ki jelölte,
   felül, hogy ki szavazott már, alul a **közös időpont** (mindenkinek jó) és egy nap × napszak hőtérkép.
 - Asztali nézetben bal oldalt metrótérkép (M1–M4) a mozikkal, jobb oldalt burger, pizza, streetfood helyek 1 km-en belül (OpenStreetMap, hetente frissül).
-- Csak a **magyar szinkronos** vetítések, a budapesti Cinema City mozik (Allee, Aréna, Westend, Mammut, Campona, Duna Pláza…, VIP termekkel együtt) műsorából.
+- Csak a **magyar szinkronos** vetítések, a budapesti Cinema City mozik (Allee, Aréna, Westend, Mammut, Duna Pláza, VIP termekkel együtt) műsorából.
 
 ## Műsor
 

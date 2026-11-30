@@ -24,8 +24,6 @@ CINEMAS = [
      "lat": 47.5085, "lon": 19.0255, "metro": "M2 Széll Kálmán tér"},
     {"key": "dunaplaza", "match": "duna", "name": "Duna Pláza", "addr": "XIII., Váci út 178.",
      "lat": 47.5466, "lon": 19.0712, "metro": "M3 Gyöngyösi utca"},
-    {"key": "campona", "match": "campona", "name": "Campona", "addr": "XXII., Nagytétényi út 37–43.",
-     "lat": 47.4062, "lon": 19.0148, "metro": "metró nincs, 33-as busz"},
 ]
 
 
