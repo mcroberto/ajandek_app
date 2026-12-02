@@ -7,7 +7,7 @@ import sqlite3
 import threading
 import time
 from collections import defaultdict, deque
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
@@ -218,12 +218,34 @@ def refresh_places(max_age: int = 7 * 24 * 3600):
         time.sleep(3)
 
 
+# Extra frissítések: a Bosszúállók jegyértékesítése 2026-12-04 10:00-kor indul (Cinema City bejelentés).
+# Aznap 10:00 után sűrűn, utána óránként nézzük a műsort. Felülírható: MOZI_EXTRA_REFRESH (vesszővel, ISO idők).
+def _extra_times():
+    env = os.environ.get("MOZI_EXTRA_REFRESH")
+    if env is not None:
+        return sorted(datetime.fromisoformat(t.strip()).timestamp() for t in env.split(",") if t.strip())
+    start = datetime.fromisoformat("2026-12-04T10:00:30+01:00")
+    offsets = [0, 2, 5, 10, 15, 20, 30, 45, 60, 90] + [120 + 60 * i for i in range(10)]
+    return [(start + timedelta(minutes=m)).timestamp() for m in offsets]
+
+
+EXTRA_TIMES = _extra_times()
+
+
+def next_due(last: float, now: float) -> float:
+    """A következő frissítés ideje: a rendes ütem vagy a legközelebbi, még le nem futott extra időpont."""
+    extra = [t for t in EXTRA_TIMES if t > last]
+    return min([last + REFRESH_EVERY] + extra)
+
+
 def _updater():
     time.sleep(5)
     while True:
+        last = time.time()
         refresh()
         refresh_places()
-        time.sleep(REFRESH_EVERY)
+        while time.time() < next_due(last, time.time()):
+            time.sleep(min(30, max(1, next_due(last, time.time()) - time.time())))
 
 
 if os.environ.get("MOZI_UPDATER", "1") == "1":

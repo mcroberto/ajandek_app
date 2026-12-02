@@ -127,6 +127,13 @@ st = g.get("/api/state").get_json()
 assert not [s for s in st["shows"] if s["film"] == "dune"]
 assert st["films"][0]["booked"] == "2026-12-16T18:45:00+01:00"
 
+# extra frissítési időpontok (Bosszúállók jegyértékesítés, péntek 10:00)
+from datetime import datetime  # noqa: E402
+t10 = datetime.fromisoformat("2026-12-04T10:00:00+01:00").timestamp()
+assert mozi.next_due(t10 - 3600, t10 - 3600) == t10 + 30  # nem várja ki a 3 órát
+assert mozi.next_due(t10 + 31, t10 + 31) == t10 + 30 + 120  # utána 2 perc múlva újra
+assert mozi.next_due(t10 + 86400 * 2, 0) == t10 + 86400 * 2 + mozi.REFRESH_EVERY
+
 # fejlécek
 resp = g.get("/")
 assert "script-src 'self'" in resp.headers["Content-Security-Policy"]
