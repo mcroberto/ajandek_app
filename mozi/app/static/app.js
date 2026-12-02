@@ -87,7 +87,7 @@
             <span class="dots">${v.map((p) => `<i class="c-${p.id}" title="${esc(p.name)}"></i>`).join("")}</span></button>`;
         }).join("")}</div>
         ${list[0].link ? `<a class="buy" href="${esc(list[0].link)}" target="_blank" rel="noopener">Jegyvásárlás ↗</a>` : ""}</section>`;
-    }).join("") : `<div class="card empty">A ${esc(rel.title)} VIP és IMAX termes feliratos vetítései még nincsenek meghirdetve (bemutató: ${rel.release.slice(5).replace("-", "/")}).<br>Amint a mozik kiteszik őket, itt megjelennek.</div>`;
+    }).join("") : `<div class="card empty">A ${esc(rel.title)} VIP és IMAX termes szinkronos vetítései még nincsenek meghirdetve (bemutató: ${rel.release.slice(5).replace("-", "/")}).<br>Amint a mozik kiteszik őket, itt megjelennek.</div>`;
     // eredmény
     const rows = [];
     S.shows.forEach((s) => { const v = voters(s.key); if (v.length >= 2) rows.push({s, v}); });
@@ -112,7 +112,7 @@
     });
     $("heat").innerHTML = h + "</table>";
     const upd = S.updated_at ? new Date(S.updated_at * 1000).toLocaleString("hu-HU", {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"}) : null;
-    $("note").textContent = "Csak a VIP, IMAX és Etele Relax/Recliner termek eredeti nyelvű, feliratos vetítései. " +
+    $("note").textContent = "Csak a VIP, IMAX és Etele Relax/Recliner termek magyar szinkronos vetítései. " +
       (upd ? `Műsor frissítve: ${upd}.` : "A műsort pár óránként automatikusan frissítjük.");
     renderMap();
     renderFood();

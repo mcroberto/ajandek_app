@@ -15,8 +15,8 @@ BASE = "https://www.cinemacity.hu/hu/data-api-service/v1/quickbook/10102"
 UA = "Mozi-szavazo/1.0 (+https://mozi.it-varazslo.pro)"
 CINEMA_FILTER = os.environ.get(
     "MOZI_CINEMAS", "allee|arena|westend|mammut|duna ?plaza")
-# "sub": eredeti hang + felirat (Robert 2026-12-02), "dub": szinkronos, "all": mind
-LANG = os.environ.get("MOZI_LANG", "sub")
+# "dub": szinkronos (Robert: a Bosszúállókat szinkronosan), "sub": eredeti hang + felirat, "all": mind
+LANG = os.environ.get("MOZI_LANG", "dub")
 DAYS_AHEAD = int(os.environ.get("MOZI_DAYS_AHEAD", "45"))
 
 

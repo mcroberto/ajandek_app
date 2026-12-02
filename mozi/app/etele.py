@@ -9,7 +9,7 @@ from cinemacity import film_key, norm
 
 API = "https://api.etelecinema.hu/api/v1/screenings?filters[screening_day_from]={day}"
 UA = "Mozi-szavazo/1.0 (+https://mozi.it-varazslo.pro)"
-LANG = os.environ.get("MOZI_LANG", "sub")  # lásd cinemacity.LANG
+LANG = os.environ.get("MOZI_LANG", "dub")  # lásd cinemacity.LANG
 CINEMA_NAME = "Etele Cinema"
 # Robert döntése szerint ezek az Etele prémium termek VIP-nek számítanak (üres = egyik sem)
 VIP_SCREENS = os.environ.get("MOZI_ETELE_VIP", "relax|recliner")
