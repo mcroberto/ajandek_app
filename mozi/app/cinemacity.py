@@ -15,7 +15,8 @@ BASE = "https://www.cinemacity.hu/hu/data-api-service/v1/quickbook/10102"
 UA = "Mozi-szavazo/1.0 (+https://mozi.it-varazslo.pro)"
 CINEMA_FILTER = os.environ.get(
     "MOZI_CINEMAS", "allee|arena|westend|mammut|duna ?plaza")
-ONLY_DUBBED = os.environ.get("MOZI_ONLY_DUBBED", "1") == "1"
+# "sub": eredeti hang + felirat (Robert 2026-12-02), "dub": szinkronos, "all": mind
+LANG = os.environ.get("MOZI_LANG", "sub")
 DAYS_AHEAD = int(os.environ.get("MOZI_DAYS_AHEAD", "45"))
 
 
@@ -86,7 +87,7 @@ def fetch(today: date | None = None, pause: float = 0.3):
                     continue
                 attrs = e.get("attributeIds", []) or []
                 dubbed = any(x.lower().startswith("dubbed") for x in attrs)
-                if ONLY_DUBBED and not dubbed:
+                if (LANG == "sub" and dubbed) or (LANG == "dub" and not dubbed):
                     continue
                 dt = e.get("eventDateTime", "")  # pl. 2026-12-17T19:15:00
                 aud = e.get("auditoriumTinyName") or e.get("auditorium") or ""

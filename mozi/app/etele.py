@@ -9,7 +9,7 @@ from cinemacity import film_key, norm
 
 API = "https://api.etelecinema.hu/api/v1/screenings?filters[screening_day_from]={day}"
 UA = "Mozi-szavazo/1.0 (+https://mozi.it-varazslo.pro)"
-ONLY_DUBBED = os.environ.get("MOZI_ONLY_DUBBED", "1") == "1"
+LANG = os.environ.get("MOZI_LANG", "sub")  # lásd cinemacity.LANG
 CINEMA_NAME = "Etele Cinema"
 # Robert döntése szerint ezek az Etele prémium termek VIP-nek számítanak (üres = egyik sem)
 VIP_SCREENS = os.environ.get("MOZI_ETELE_VIP", "relax|recliner")
@@ -33,7 +33,7 @@ def parse(body: dict) -> list[dict]:
             for t, by_id in (times or {}).items():
                 for sid, s in (by_id or {}).items():
                     dubbed = s.get("speaking_type") == "DUB"
-                    if ONLY_DUBBED and not dubbed:
+                    if (LANG == "sub" and dubbed) or (LANG == "dub" and not dubbed):
                         continue
                     screen = s.get("screen") or {}
                     feature = (screen.get("feature") or "").strip()
@@ -54,7 +54,7 @@ def parse(body: dict) -> list[dict]:
                         "day": s.get("screening_time_day") or day,
                         "time": (s.get("screening_time_time") or t)[:5],
                         "auditorium": "",
-                        "lang": "szinkronos" if dubbed else "feliratos",
+                        "lang": "szinkronos" if dubbed else ("feliratos" if s.get("subtitles") else "eredeti nyelvű"),
                         "tags": tags,
                         "link": f"https://etelecinema.hu/jegyvasarlas/{s.get('id') or sid}",
                         "sold_out": False,

@@ -56,10 +56,10 @@
       return `<span class="pill c-${p.id} ${p.done ? "ok" : p.count ? "" : "no"}"><i>${esc(p.name[0])}</i>${esc(p.name)}<b>${txt}</b></span>`;
     }).join("");
     // filmek
-    if (!S.films.some((f) => f.id === film)) film = S.films[0].id;
+    if (!S.films.some((f) => f.id === film)) film = (S.films.find((f) => !f.booked) || S.films[0]).id;
     $("tabs").innerHTML = S.films.map((f) => {
       const n = S.shows.filter((s) => s.film === f.id).length;
-      return `<button class="tab" role="tab" aria-selected="${f.id === film}" data-f="${f.id}"><strong>${esc(f.title)}</strong><span>${esc(f.sub)} · ${n ? n + " vetítés" : "még nincs műsor"}</span></button>`;
+      return `<button class="tab" role="tab" aria-selected="${f.id === film}" data-f="${f.id}"><strong>${esc(f.title)}</strong><span>${esc(f.sub)} · ${f.booked ? "megvannak a jegyek ✓" : n ? n + " vetítés" : "még nincs műsor"}</span></button>`;
     }).join("");
     // napok
     const fs = S.shows.filter((s) => s.film === film);
@@ -75,7 +75,7 @@
     const ds = fs.filter((s) => s.day === day);
     const cins = [...new Set(ds.map((s) => s.cinema_name))].sort((a, b) => (/vip/i.test(b) - /vip/i.test(a)) || a.localeCompare(b, "hu"));
     const rel = S.films.find((f) => f.id === film);
-    $("cinemas").innerHTML = cins.length ? cins.map((c) => {
+    $("cinemas").innerHTML = rel.booked ? `<div class="card empty">Erre már megvannak a jegyek, itt nincs mit szavazni. A visszaszámlálót fent látod.</div>` : cins.length ? cins.map((c) => {
       const list = ds.filter((s) => s.cinema_name === c);
       const tags = [...new Set(list.flatMap((s) => s.tags))];
       return `<section class="card cinema"><div class="cinema-head"><h3>${esc(c)}</h3><div class="tags">${tags.map((t) => `<span class="tag ${t === "VIP" ? "vip" : ""}">${esc(t)}</span>`).join("")}</div></div>
@@ -83,11 +83,11 @@
           const v = voters(s.key), mine = v.some((p) => p.id === ME);
           return `<button class="chip c-${ME} ${mine ? "mine" : ""} ${v.length === N() ? "all" : ""} ${s.sold_out ? "sold" : ""}" data-k="${esc(s.key)}" aria-pressed="${mine}">
             <span class="t"><span class="box"></span>${esc(s.time)}</span>
-            <span class="aud">${esc(s.tags.filter((t) => t !== "VIP").join(" ") || "szinkronos")}${s.sold_out ? " · telt ház" : ""}</span>
+            <span class="aud">${esc([s.tags.filter((t) => t !== "VIP").join(" "), s.lang].filter(Boolean).join(" · "))}${s.sold_out ? " · telt ház" : ""}</span>
             <span class="dots">${v.map((p) => `<i class="c-${p.id}" title="${esc(p.name)}"></i>`).join("")}</span></button>`;
         }).join("")}</div>
-        ${list[0].link ? `<a class="buy" href="${esc(list[0].link)}" target="_blank" rel="noopener">Jegyvásárlás a Cinema City oldalán ↗</a>` : ""}</section>`;
-    }).join("") : `<div class="card empty">A ${esc(rel.title)} VIP termes szinkronos vetítései még nincsenek meghirdetve (bemutató: ${rel.release.slice(5).replace("-", "/")}).<br>Amint a Cinema City kiteszi őket, itt megjelennek.</div>`;
+        ${list[0].link ? `<a class="buy" href="${esc(list[0].link)}" target="_blank" rel="noopener">Jegyvásárlás ↗</a>` : ""}</section>`;
+    }).join("") : `<div class="card empty">A ${esc(rel.title)} VIP és IMAX termes feliratos vetítései még nincsenek meghirdetve (bemutató: ${rel.release.slice(5).replace("-", "/")}).<br>Amint a mozik kiteszik őket, itt megjelennek.</div>`;
     // eredmény
     const rows = [];
     S.shows.forEach((s) => { const v = voters(s.key); if (v.length >= 2) rows.push({s, v}); });
@@ -112,10 +112,11 @@
     });
     $("heat").innerHTML = h + "</table>";
     const upd = S.updated_at ? new Date(S.updated_at * 1000).toLocaleString("hu-HU", {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"}) : null;
-    $("note").textContent = "Csak a VIP, IMAX és Etele Relax/Recliner termek magyar szinkronos vetítései. " +
+    $("note").textContent = "Csak a VIP, IMAX és Etele Relax/Recliner termek eredeti nyelvű, feliratos vetítései. " +
       (upd ? `Műsor frissítve: ${upd}.` : "A műsort pár óránként automatikusan frissítjük.");
     renderMap();
     renderFood();
+    renderCountdown();
   }
 
 
@@ -174,6 +175,23 @@
     }).join("");
   }
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-fc]"); if (b) { foodCin = b.dataset.fc; renderFood(); } });
+
+
+  // ---- Visszaszámláló a lefoglalt filmekhez
+  function renderCountdown() {
+    const f = S.films.find((x) => x.booked);
+    const box = $("countdown");
+    if (!f) { box.hidden = true; return; }
+    box.hidden = false;
+    const target = new Date(f.booked), ms = target - Date.now();
+    const when = target.toLocaleString("hu-HU", {timeZone: "Europe/Budapest", month: "long", day: "numeric", weekday: "long", hour: "2-digit", minute: "2-digit"});
+    if (ms <= 0) { box.innerHTML = `<span class="label">${esc(f.title)} · ${esc(f.sub)}</span><div class="cd-done">Jó szórakozást! 🍿</div><span class="muted small">${esc(when)}</span>`; return; }
+    const sec = Math.floor(ms / 1000), parts = [[Math.floor(sec / 86400), "nap"], [Math.floor(sec % 86400 / 3600), "óra"], [Math.floor(sec % 3600 / 60), "perc"], [sec % 60, "mp"]];
+    box.innerHTML = `<span class="label">Megvannak a jegyek · ${esc(f.title)} – ${esc(f.sub)}</span>
+      <div class="cd">${parts.map(([v, l]) => `<div><b>${String(v).padStart(2, "0")}</b><small>${l}</small></div>`).join("")}</div>
+      <span class="muted small">${esc(when)}</span>`;
+  }
+  setInterval(() => { if (S && !document.hidden) renderCountdown(); }, 1000);
 
   async function load() { S = await api("/api/state"); render(); }
 

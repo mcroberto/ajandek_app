@@ -13,13 +13,13 @@
   <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon.svg') }}">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=7">
-  <script src="{{ url_for('static', filename='app.js') }}?v=7" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=8">
+  <script src="{{ url_for('static', filename='app.js') }}?v=8" defer></script>
 </head>
 <body>
   <div class="wrap {% block wrapclass %}{% endblock %}">
     <header class="brand">
-      <span class="eyebrow">Dűne · Bosszúállók · VIP, szinkronos</span>
+      <span class="eyebrow">Dűne · Bosszúállók · VIP, feliratos</span>
       <h1>Moziest<br>szavazó</h1>
     </header>
     {% with messages = get_flashed_messages() %}{% for m in messages %}<div class="flash" role="alert">{{ m }}</div>{% endfor %}{% endwith %}

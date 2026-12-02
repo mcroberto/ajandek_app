@@ -35,7 +35,8 @@ PEOPLE = [
 ]
 PEOPLE_IDS = {p["id"] for p in PEOPLE}
 FILMS = [
-    {"id": "dune", "title": "Dűne", "sub": "Harmadik rész", "release": "2026-12-17"},
+    # booked: megvannak a jegyek, szavazás helyett visszaszámláló (Robert, 2026-12-02)
+    {"id": "dune", "title": "Dűne", "sub": "Harmadik rész", "release": "2026-12-17", "booked": "2026-12-16T18:45:00+01:00"},
     {"id": "doom", "title": "Bosszúállók", "sub": "Doctor Doom ébredése", "release": "2026-12-18"},
 ]
 
@@ -339,6 +340,8 @@ def state():
         " WHERE day >= ? ORDER BY day, time", (today,))]
     if ONLY_VIP:
         shows = [s for s in shows if "VIP" in s["tags"] or EXTRA_TAGS & set(s["tags"])]
+    booked = {f["id"] for f in FILMS if f.get("booked")}
+    shows = [s for s in shows if s["film"] not in booked]
     keys = {s["key"] for s in shows}
     votes: dict[str, list] = defaultdict(list)
     counts = defaultdict(int)

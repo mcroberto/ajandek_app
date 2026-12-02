@@ -6,13 +6,14 @@ import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 
-os.environ.update(DATA_DIR=tempfile.mkdtemp(), COOKIE_SECURE="0", MOZI_UPDATER="0", MOZI_ONLY_VIP="0")
+os.environ.update(DATA_DIR=tempfile.mkdtemp(), COOKIE_SECURE="0", MOZI_UPDATER="0", MOZI_ONLY_VIP="0", MOZI_LANG="dub")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 
 import app as mozi  # noqa: E402
 import cinemacity  # noqa: E402
 
 app = mozi.app
+BOOKED = mozi.FILMS[0].pop("booked")  # a tesztek elején a Dűne még szavazható
 
 
 def tok(c):
@@ -113,6 +114,18 @@ assert {s["key"] for s in st["shows"]} == {"cc-123", "cc-456"}, [s["key"] for s 
 mozi.ONLY_VIP = False
 assert etele.parse({"data": {"m": {"movie": {"translations": [{"locale": "hu", "title": "Dűne: Harmadik rész"}]}, "screenings": {"2026-12-17": {"19:00": {
     "v": {"id": "v", "speaking_type": "DUB", "screen": {"translations": [{"locale": "hu", "name": "VIP terem"}]}}}}}}}})[0]["tags"] == ["VIP"]
+
+# nyelv: "sub" módban csak az eredeti nyelvű marad
+etele.LANG = "sub"
+sub = etele.parse(body)
+assert [(e["key"], e["lang"]) for e in sub] == [("etele-a2", "eredeti nyelvű")], sub
+etele.LANG = "dub"
+
+# lefoglalt film: a Dűne vetítései eltűnnek, a visszaszámláló adata ott van
+mozi.FILMS[0]["booked"] = BOOKED
+st = g.get("/api/state").get_json()
+assert not [s for s in st["shows"] if s["film"] == "dune"]
+assert st["films"][0]["booked"] == "2026-12-16T18:45:00+01:00"
 
 # fejlécek
 resp = g.get("/")
