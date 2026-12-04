@@ -25,7 +25,7 @@ DATA_DIR = Path(os.environ.get("DATA_DIR", Path(__file__).parent / "data"))
 DB_PATH = DATA_DIR / "mozi.db"
 PIN = os.environ.get("MOZI_PIN", "6328")
 ONLY_VIP = os.environ.get("MOZI_ONLY_VIP", "1") == "1"  # Robert: csak a VIP termek szinkronos vetítései
-EXTRA_TAGS = {t for t in os.environ.get("MOZI_EXTRA_TAGS", "IMAX").split(",") if t}  # pl. "IMAX"
+EXTRA_TAGS = {t for t in os.environ.get("MOZI_EXTRA_TAGS", "IMAX,ScreenX,4DX").split(",") if t}  # pl. "IMAX"
 REFRESH_EVERY = int(os.environ.get("MOZI_REFRESH_MINUTES", "180")) * 60
 
 PEOPLE = [

@@ -54,7 +54,7 @@ def tags_for(attrs, auditorium: str, cinema_name: str):
     if any("vip" in x for x in a) or "vip" in norm(cinema_name) or "vip" in norm(auditorium):
         tags.append("VIP")
     for t, label in [("imax", "IMAX"), ("4dx", "4DX"), ("screenx", "ScreenX"), ("3d", "3D")]:
-        if t in a or (t == "imax" and "imax" in norm(auditorium)):
+        if t in a or (t != "3d" and t in norm(auditorium)):
             tags.append(label)
     return tags
 

@@ -74,6 +74,7 @@ assert cinemacity.film_key("Bosszúállók: Doctor Doom ébredése") == "doom"
 assert cinemacity.film_key("Avengers: Doomsday") == "doom"
 assert cinemacity.film_key("Dűne") is None
 assert cinemacity.tags_for(["2d", "dubbed", "vip"], "", "Allee") == ["VIP"]
+assert cinemacity.tags_for(["dubbed"], "22 - ScreenX", "Aréna") == ["ScreenX"]
 
 # kajáldák, mozik
 import json, time as _t  # noqa: E402
