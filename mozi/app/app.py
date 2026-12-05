@@ -27,7 +27,9 @@ PIN = os.environ.get("MOZI_PIN", "6328")
 ONLY_VIP = os.environ.get("MOZI_ONLY_VIP", "1") == "1"  # Robert: csak a VIP termek szinkronos vetítései
 # Robert (2026-12-05): ezekből a mozikból a sima 2D szinkronos vetítések is látszanak
 PLAIN_2D_CINEMAS = {c for c in os.environ.get("MOZI_PLAIN_2D", "westend,etele").split(",") if c}
-NOT_2D = {"3D", "4DX", "ScreenX", "IMAX"}
+NOT_2D = {"3D", "4DX", "ScreenX", "IMAX", "VIP"}
+# Robert (2026-12-05 21:27): VIP/IMAX nem kell, csak a sima 2D szinkronos
+PREMIUM = os.environ.get("MOZI_PREMIUM", "0") == "1"
 EXTRA_TAGS = {t for t in os.environ.get("MOZI_EXTRA_TAGS", "IMAX").split(",") if t}  # pl. "IMAX"
 REFRESH_EVERY = int(os.environ.get("MOZI_REFRESH_MINUTES", "180")) * 60
 
@@ -366,7 +368,7 @@ def state():
     if ONLY_VIP:
         def visible(s):
             tags = set(s["tags"])
-            if "VIP" in tags or EXTRA_TAGS & tags:
+            if PREMIUM and ("VIP" in tags or EXTRA_TAGS & tags):
                 return True
             c = places.cinema_for(s["cinema_name"])
             return bool(c and c["key"] in PLAIN_2D_CINEMAS and not tags & NOT_2D)

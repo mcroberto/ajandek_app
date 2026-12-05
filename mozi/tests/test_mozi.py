@@ -110,6 +110,7 @@ assert next(s for s in st["shows"] if s["key"] == "etele-a1")["cinema"] == "etel
 
 # csak VIP mód: a doom (VIP) vetítés marad, a többi rejtve
 mozi.ONLY_VIP = True
+mozi.PREMIUM = True
 mozi.PLAIN_2D_CINEMAS = set()
 st = g.get("/api/state").get_json()
 assert {s["key"] for s in st["shows"]} == {"cc-123", "cc-456"}, [s["key"] for s in st["shows"]]  # IMAX + VIP; etele-a1 (Pixel Room) rejtve
@@ -143,6 +144,9 @@ mozi.store_shows([dict(api_show, key="cc-w2d", film="doom", cinema_name="Westend
 mozi.ONLY_VIP, mozi.PLAIN_2D_CINEMAS = True, {"westend", "etele"}
 keys = {s["key"] for s in g.get("/api/state").get_json()["shows"]}
 assert "cc-w2d" in keys and "cc-w3d" not in keys and "cc-a2d" not in keys, keys
+mozi.PREMIUM = False
+keys = {s["key"] for s in g.get("/api/state").get_json()["shows"]}
+assert keys == {"cc-w2d"}, keys  # VIP (cc-456) és IMAX (cc-123) sem
 mozi.ONLY_VIP = False
 
 # fejlécek
