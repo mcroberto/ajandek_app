@@ -25,7 +25,10 @@ DATA_DIR = Path(os.environ.get("DATA_DIR", Path(__file__).parent / "data"))
 DB_PATH = DATA_DIR / "mozi.db"
 PIN = os.environ.get("MOZI_PIN", "6328")
 ONLY_VIP = os.environ.get("MOZI_ONLY_VIP", "1") == "1"  # Robert: csak a VIP termek szinkronos vetítései
-EXTRA_TAGS = {t for t in os.environ.get("MOZI_EXTRA_TAGS", "IMAX,ScreenX,4DX").split(",") if t}  # pl. "IMAX"
+# Robert (2026-12-05): ezekből a mozikból a sima 2D szinkronos vetítések is látszanak
+PLAIN_2D_CINEMAS = {c for c in os.environ.get("MOZI_PLAIN_2D", "westend,etele").split(",") if c}
+NOT_2D = {"3D", "4DX", "ScreenX", "IMAX"}
+EXTRA_TAGS = {t for t in os.environ.get("MOZI_EXTRA_TAGS", "IMAX").split(",") if t}  # pl. "IMAX"
 REFRESH_EVERY = int(os.environ.get("MOZI_REFRESH_MINUTES", "180")) * 60
 
 PEOPLE = [
@@ -361,7 +364,13 @@ def state():
         "SELECT key, film, cinema_name, day, time, auditorium, lang, tags, link, sold_out, source FROM shows"
         " WHERE day >= ? ORDER BY day, time", (today,))]
     if ONLY_VIP:
-        shows = [s for s in shows if "VIP" in s["tags"] or EXTRA_TAGS & set(s["tags"])]
+        def visible(s):
+            tags = set(s["tags"])
+            if "VIP" in tags or EXTRA_TAGS & tags:
+                return True
+            c = places.cinema_for(s["cinema_name"])
+            return bool(c and c["key"] in PLAIN_2D_CINEMAS and not tags & NOT_2D)
+        shows = [s for s in shows if visible(s)]
     booked = {f["id"] for f in FILMS if f.get("booked")}
     shows = [s for s in shows if s["film"] not in booked]
     keys = {s["key"] for s in shows}

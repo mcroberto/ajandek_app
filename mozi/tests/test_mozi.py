@@ -110,6 +110,7 @@ assert next(s for s in st["shows"] if s["key"] == "etele-a1")["cinema"] == "etel
 
 # csak VIP mód: a doom (VIP) vetítés marad, a többi rejtve
 mozi.ONLY_VIP = True
+mozi.PLAIN_2D_CINEMAS = set()
 st = g.get("/api/state").get_json()
 assert {s["key"] for s in st["shows"]} == {"cc-123", "cc-456"}, [s["key"] for s in st["shows"]]  # IMAX + VIP; etele-a1 (Pixel Room) rejtve
 mozi.ONLY_VIP = False
@@ -134,6 +135,15 @@ t10 = datetime.fromisoformat("2026-12-04T10:00:00+01:00").timestamp()
 assert mozi.next_due(t10 - 3600, t10 - 3600) == t10 + 30  # nem várja ki a 3 órát
 assert mozi.next_due(t10 + 31, t10 + 31) == t10 + 30 + 120  # utána 2 perc múlva újra
 assert mozi.next_due(t10 + 86400 * 2, 0) == t10 + 86400 * 2 + mozi.REFRESH_EVERY
+
+# sima 2D a Westendből és az Eteléből
+mozi.store_shows([dict(api_show, key="cc-w2d", film="doom", cinema_name="Westend", tags=[]),
+                  dict(api_show, key="cc-w3d", film="doom", cinema_name="Westend", tags=["3D"]),
+                  dict(api_show, key="cc-a2d", film="doom", cinema_name="Allee", tags=[])], "api2")
+mozi.ONLY_VIP, mozi.PLAIN_2D_CINEMAS = True, {"westend", "etele"}
+keys = {s["key"] for s in g.get("/api/state").get_json()["shows"]}
+assert "cc-w2d" in keys and "cc-w3d" not in keys and "cc-a2d" not in keys, keys
+mozi.ONLY_VIP = False
 
 # fejlécek
 resp = g.get("/")
